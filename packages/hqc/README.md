@@ -8,7 +8,7 @@ backup to ML-KEM, so that a break in lattice cryptography alone opens nothing; i
 
 Nothing in the app calls this yet (2026-11-28). It is the code behind the pair-key format's
 reserved id `0x03` (`packages/pair-keys`, on its branch), which will name it as
-`IMPLEMENTATION`: **"HQC-5, specification v5.1, reference v5.1.0 of 2026-10-26"**. Wiring it in
+`IMPLEMENTATION`: **"HQC-5, the HQC team's reference v5.1.0 of 2026-10-26"**. Wiring it in
 is its own pull request.
 
 Why this and not an npm package (Joshua, 2026-11-28, "option A"): no package on npm implements the
@@ -199,6 +199,12 @@ passes all 100 vectors and 100 changed ciphertexts without a trap.
   takes one ciphertext, decapsulated once on the person's own device, and nothing answers anyone
   with the result, so there is no oracle to time across many tries.
 - **Zeroing has limits** (above): the engine's registers and copies, and the caller's own arrays.
+- **The name follows the code, not a document.** The release names no specification version, and
+  the HQC team's site couldn't be read from here, so `IMPLEMENTATION` names what can be checked:
+  the tag. v5.1.0 isn't v5.0.0 (the 2025-08-22 specification) with fixes: its changelog updates the
+  parameters w, w_r and w_e, the polynomial of GF(2^8), sampling, the RM(1,7) generator matrix,
+  the XOF's domain separator and the secret key's format, so its keys, ciphertexts and known
+  answers are its own. A key made by another version of HQC doesn't work with this one.
 - **HQC's standard isn't final.** FIPS 207 may change the scheme again; a change would be a new
   vendored version, a new module, and a new id or name in the pair-key format, never an edit of
   this one in place.

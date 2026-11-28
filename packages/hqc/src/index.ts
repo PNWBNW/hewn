@@ -20,7 +20,7 @@ export { HQC5_WASM_SHA256 } from "./hqc5_wasm";
 
 export const ALGORITHM = "HQC-5";
 /** What this is, as the pair-key format's id 0x03 will name it. */
-export const IMPLEMENTATION = "HQC-5, specification v5.1, reference v5.1.0 of 2026-10-26";
+export const IMPLEMENTATION = "HQC-5, the HQC team's reference v5.1.0 of 2026-10-26";
 /** A key pair's seed. HQC-5's secret key is this seed itself (the reference keeps nothing else). */
 export const SEED_BYTES = SECRET_KEY_BYTES;
 

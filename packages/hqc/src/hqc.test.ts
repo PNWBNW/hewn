@@ -32,7 +32,7 @@ describe("HQC-5's sizes", () => {
   it("are the specification's for the category-5 level", async () => {
     expect([PUBLIC_KEY_BYTES, SECRET_KEY_BYTES, CIPHERTEXT_BYTES, SHARED_SECRET_BYTES, SEED_BYTES, ENCAPSULATION_RANDOM_BYTES]).toEqual([7237, 32, 14421, 32, 32, 48]);
     expect(ALGORITHM).toBe("HQC-5");
-    expect(IMPLEMENTATION).toBe("HQC-5, specification v5.1, reference v5.1.0 of 2026-10-26");
+    expect(IMPLEMENTATION).toBe("HQC-5, the HQC team's reference v5.1.0 of 2026-10-26");
     const { publicKey, secretKey } = await keygen(seed(1));
     const { cipherText, sharedSecret } = await encapsulate(publicKey);
     expect([publicKey.length, secretKey.length, cipherText.length, sharedSecret.length]).toEqual([7237, 32, 14421, 32]);
