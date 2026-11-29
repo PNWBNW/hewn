@@ -13,8 +13,15 @@ fails when this index is out of date or a day file sits outside its month's fold
 
 ### [2026-11-28](progress/2026-11/2026-11-28.md)
 
+- [A three-layer pair key: P-256, ML-KEM-1024 and an optional shared secret, not wired yet](progress/2026-11/2026-11-28.md#2026-11-28--a-three-layer-pair-key-p-256-ml-kem-1024-and-an-optional-shared-secret-not-wired-yet)
+- [The pair-key format reserves a slot for an ML-DSA-65 signature](progress/2026-11/2026-11-28.md#2026-11-28--the-pair-key-format-reserves-a-slot-for-an-ml-dsa-65-signature)
+- [The answer carries only what it uses, and each pending pair key opens one answer](progress/2026-11/2026-11-28.md#2026-11-28--the-answer-carries-only-what-it-uses-and-each-pending-pair-key-opens-one-answer)
 - [HQC-5 from the HQC team's v5.1.0 reference, compiled to WebAssembly, checked on the 100 official vectors](progress/2026-11/2026-11-28.md#2026-11-28--hqc-5-from-the-hqc-teams-v510-reference-compiled-to-webassembly-checked-on-the-100-official-vectors)
 - [HQC: the implementation's name follows the code release](progress/2026-11/2026-11-28.md#2026-11-28--hqc-the-implementations-name-follows-the-code-release)
+
+### [2026-11-26](progress/2026-11/2026-11-26.md)
+
+- [The pay run checks each person's agreement before asking Shield to pay](progress/2026-11/2026-11-26.md#2026-11-26--the-pay-run-checks-each-persons-agreement-before-asking-shield-to-pay)
 
 ### [2026-11-25](progress/2026-11/2026-11-25.md)
 
@@ -24,6 +31,8 @@ fails when this index is out of date or a day file sits outside its month's fold
 - [The desktop workflow builds the web bundle once, on Linux, and the other systems only package it](progress/2026-11/2026-11-25.md#2026-11-25--the-desktop-workflow-builds-the-web-bundle-once-on-linux-and-the-other-systems-only-package-it)
 - [Hosting and verifiable releases: where each step stands, and Shield's way into the desktop app](progress/2026-11/2026-11-25.md#2026-11-25--hosting-and-verifiable-releases-where-each-step-stands-and-shields-way-into-the-desktop-app)
 - [The native verifier: a release and a closed period, checked in Rust on GPUI and snarkVM](progress/2026-11/2026-11-25.md#2026-11-25--the-native-verifier-a-release-and-a-closed-period-checked-in-rust-on-gpui-and-snarkvm)
+- [A design for the desktop app's own way to Shield: a Rust client for Shield's relay](progress/2026-11/2026-11-25.md#2026-11-25--a-design-for-the-desktop-apps-own-way-to-shield-a-rust-client-for-shields-relay)
+- [How the native client is hardened: a design from a security deep dive](progress/2026-11/2026-11-25.md#2026-11-25--how-the-native-client-is-hardened-a-design-from-a-security-deep-dive)
 
 ### [2026-11-18](progress/2026-11/2026-11-18.md)
 
