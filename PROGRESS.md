@@ -11,6 +11,10 @@ fails when this index is out of date or a day file sits outside its month's fold
 
 ## 2026-11
 
+### [2026-11-30](progress/2026-11/2026-11-30.md)
+
+- [A Log out ends this browser's pairing with Shield, so the next login shows a new code](progress/2026-11/2026-11-30.md#2026-11-30--a-log-out-ends-this-browsers-pairing-with-shield-so-the-next-login-shows-a-new-code)
+
 ### [2026-11-28](progress/2026-11/2026-11-28.md)
 
 - [A three-layer pair key: P-256, ML-KEM-1024 and an optional shared secret, not wired yet](progress/2026-11/2026-11-28.md#2026-11-28--a-three-layer-pair-key-p-256-ml-kem-1024-and-an-optional-shared-secret-not-wired-yet)

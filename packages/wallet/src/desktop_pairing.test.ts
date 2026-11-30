@@ -13,7 +13,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import jsQR from "jsqr";
 import { BRAND } from "@pnw/brand";
 import { SHIELD_VERIFIED_DEEPLINK_BASE } from "@provablehq/aleo-wallet-adapter-shield";
-import { PAIRING_WAIT_MS, SELECTED_WALLET_KEY, SHIELD_SESSION_KEY, desktopPairingLink, forgetUnfinishedPairing } from "./desktop_pairing";
+import {
+  PAIRING_WAIT_MS,
+  SELECTED_WALLET_KEY,
+  SHIELD_CONNECTION_KEY,
+  SHIELD_SESSION_KEY,
+  desktopPairingLink,
+  forgetPairingAfterLogOut,
+  forgetUnfinishedPairing,
+} from "./desktop_pairing";
 import { encodeQr } from "./qr";
 import { SHIELD_RELAY_ORIGIN, WALLET_PROGRAMS, shieldAdapterConfig } from "./wallet-provider";
 
@@ -369,11 +377,70 @@ describe("an unfinished pairing left by an earlier page (forgetUnfinishedPairing
   });
 });
 
+describe("a finished pairing after a Log out (forgetPairingAfterLogOut)", () => {
+  const storageOf = (memory: Map<string, string>) => ({ getItem: (k: string) => memory.get(k) ?? null, removeItem: (k: string) => void memory.delete(k) });
+
+  it("is resumed without a code by the next login unless forgotten, and a forgotten one never comes back", async () => {
+    const memory = new Map<string, string>();
+    // The first account pairs; Shield joins.
+    const { transport, deliver } = await relayTransport(memory);
+    const shown = desktopPairingLink((await transport.connect(GRANT)).url, false, ORIGIN)!;
+    deliver(walletJoins(shown).handshake);
+    await transport.waitForWallet();
+    memory.set(SHIELD_CONNECTION_KEY, JSON.stringify({ address: "aleo1first" }));
+    // The page is left (Log out moves to the login screen) with what it had stored; the live
+    // transport's own disconnect would forget it, which Log out can't reach.
+    const left = new Map(memory);
+    transport.disconnect();
+    memory.clear();
+    for (const [k, v] of left) memory.set(k, v);
+    // Left alone, the next connect resumes that pairing: no code, the first person's Shield.
+    const kept = await relayTransport(new Map(memory));
+    expect((await kept.transport.connect(GRANT)).resumed).toBe(true);
+    kept.transport.disconnect();
+    // Log out removes the choice of Shield; the next page forgets the pairing and the connect record.
+    expect(forgetPairingAfterLogOut(storageOf(memory))).toBe(true);
+    expect(memory.has(SHIELD_SESSION_KEY)).toBe(false);
+    expect(memory.has(SHIELD_CONNECTION_KEY)).toBe(false);
+    const next = await relayTransport(memory);
+    const fresh = await next.transport.connect(GRANT);
+    expect(fresh.resumed).toBe(false);
+    expect(linkParams(desktopPairingLink(fresh.url, false, ORIGIN)!).get("secret")).not.toBe(linkParams(shown).get("secret"));
+    next.transport.disconnect();
+  });
+
+  it("keeps the pairing while Shield is chosen: a pairing under way, other panels, a phone back from Shield", () => {
+    const memory = new Map([
+      [SELECTED_WALLET_KEY, JSON.stringify("Shield Wallet")],
+      [SHIELD_SESSION_KEY, "{}"],
+      [SHIELD_CONNECTION_KEY, "{}"],
+    ]);
+    expect(forgetPairingAfterLogOut(storageOf(memory))).toBe(false);
+    expect(memory.size).toBe(3);
+  });
+
+  it("does nothing without storage or with nothing kept, and survives blocked storage", () => {
+    expect(forgetPairingAfterLogOut(undefined)).toBe(false);
+    expect(forgetPairingAfterLogOut(storageOf(new Map()))).toBe(false);
+    const blocked = {
+      getItem: (): string | null => {
+        throw new Error("blocked");
+      },
+      removeItem: () => undefined,
+    };
+    expect(forgetPairingAfterLogOut(blocked)).toBe(false);
+  });
+});
+
 describe("what the adapter does on a computer (pinned to the installed source)", () => {
   const remote = () => readFileSync(join(ADAPTER_DIST, lazyChunk("remote")!), "utf8");
 
   it("keeps its pairing under the key the app forgets an unfinished one by", () => {
     expect(readFileSync(join(ADAPTER_DIST, lazyChunk("transport")!), "utf8")).toContain(`var STORAGE_KEY = "${SHIELD_SESSION_KEY}";`);
+  });
+
+  it("records a finished connect under the key the app forgets after a Log out", () => {
+    expect(remote()).toContain(`var STORAGE_KEY = "${SHIELD_CONNECTION_KEY}";`);
   });
 
   it("is asked for the verified link on a computer and the app's own scheme on a phone, and declares no origin", () => {

@@ -35,6 +35,13 @@ export const PAIRING_WAIT_MS = 5 * 60 * 1000;
  */
 export const SHIELD_SESSION_KEY = "shield:remote-session";
 
+/**
+ * Where the adapter's remote wallet records a finished connect, so a reload is answered without
+ * asking Shield again (`STORAGE_KEY` in its `remoteSession.ts`; a test pins it to the installed
+ * source): the account's address and the grant it was given.
+ */
+export const SHIELD_CONNECTION_KEY = "shield:remote-connection";
+
 
 /**
  * Where the wallet provider remembers that Shield was chosen (`@provablehq/aleo-wallet-adapter-react`'s
@@ -70,6 +77,29 @@ export function forgetUnfinishedPairing(storage: Pick<Storage, "getItem" | "remo
     storage.removeItem(SHIELD_SESSION_KEY);
     storage.removeItem(SELECTED_WALLET_KEY);
     return true;
+  } catch {
+    return false; // storage blocked: nothing was kept to forget
+  }
+}
+
+/**
+ * Forgets this browser's pairing with Shield once the person has logged out. Log out removes the
+ * choice of Shield (`SELECTED_WALLET_KEY`, books/BooksProvider.tsx) but can't reach the adapter, so
+ * the finished pairing stayed: the next login on this browser, whoever's, connected through it
+ * without a code, to the Shield account the last person paired. A pairing is kept only while
+ * Shield is chosen; with no choice recorded, the pairing and the adapter's record of the connect
+ * both go, and the next connect mints a new channel and secret. Choosing Shield records the choice
+ * before any connect starts, so a pairing under way (or a phone returning from Shield) keeps it.
+ * Returns whether anything was forgotten.
+ */
+export function forgetPairingAfterLogOut(storage: Pick<Storage, "getItem" | "removeItem"> | undefined): boolean {
+  if (!storage) return false;
+  try {
+    if (storage.getItem(SELECTED_WALLET_KEY) !== null) return false;
+    const kept = storage.getItem(SHIELD_SESSION_KEY) !== null || storage.getItem(SHIELD_CONNECTION_KEY) !== null;
+    storage.removeItem(SHIELD_SESSION_KEY);
+    storage.removeItem(SHIELD_CONNECTION_KEY);
+    return kept;
   } catch {
     return false; // storage blocked: nothing was kept to forget
   }

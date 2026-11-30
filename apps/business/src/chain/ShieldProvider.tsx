@@ -5,7 +5,7 @@
 // start a connect on a computer and leave the person without the code to finish it.
 
 import { type ReactNode, useState } from "react";
-import { forgetUnfinishedPairing } from "@pnw/wallet/desktop-pairing";
+import { forgetPairingAfterLogOut, forgetUnfinishedPairing } from "@pnw/wallet/desktop-pairing";
 import { AleoWalletProviderWrapper } from "@pnw/wallet/wallet-provider";
 import { ShieldPairing } from "./ShieldPairing";
 import { isPhone } from "./shield_route";
@@ -40,8 +40,13 @@ function pageStorage(): SessionStore {
 
 export function ShieldProvider({ children }: { children: ReactNode }) {
   // Before the provider below can auto-connect: a lazy initial state runs in this first render.
+  // Every mount, on a phone too: a pairing left after a Log out goes before any panel can connect
+  // through it (forgetPairingAfterLogOut), so the next login asks Shield afresh.
   useState(() => {
-    if (typeof window !== "undefined") forgetEarlierPairing(isPhone(), pageStorage);
+    if (typeof window !== "undefined") {
+      forgetPairingAfterLogOut(pageStorage());
+      forgetEarlierPairing(isPhone(), pageStorage);
+    }
     return true;
   });
   return (
