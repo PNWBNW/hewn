@@ -12,11 +12,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noble/hashes": "2.4.0",
+    "@noble/hashes": "2.5.0",
     "@pnw/ledger": "workspace:*",
     "@pnw/tax-engine": "workspace:*"
   },
   "devDependencies": {
-    "fast-check": "4.10.2"
+    "fast-check": "4.11.0"
   }
 }
